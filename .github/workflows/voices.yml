@@ -18,6 +18,9 @@ jobs:
       - name: Check the key is set
         env: { CARTESIA_API_KEY: "${{ secrets.CARTESIA_API_KEY }}" }
         run: if [ -z "$CARTESIA_API_KEY" ]; then echo "Key secret is not set yet"; exit 1; fi
+      - name: Check the key works
+        env: { CARTESIA_API_KEY: "${{ secrets.CARTESIA_API_KEY }}" }
+        run: python3 keycheck.py
       - run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Make clips
         env:
