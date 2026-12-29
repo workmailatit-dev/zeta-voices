@@ -1,0 +1,5 @@
+.env
+*.key
+*.rtf
+out/
+__pycache__/
