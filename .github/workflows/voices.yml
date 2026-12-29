@@ -1,0 +1,29 @@
+name: Make voices
+on:
+  workflow_dispatch:
+    inputs:
+      which:
+        description: "test, all, or reel keys separated by commas"
+        default: test
+        required: true
+permissions:
+  contents: read
+jobs:
+  voices:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Check the key is set
+        env: { CARTESIA_API_KEY: "${{ secrets.CARTESIA_API_KEY }}" }
+        run: if [ -z "$CARTESIA_API_KEY" ]; then echo "Key secret is not set yet"; exit 1; fi
+      - run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+      - name: Make clips
+        env:
+          CARTESIA_API_KEY: "${{ secrets.CARTESIA_API_KEY }}"
+          WHICH: "${{ inputs.which }}"
+        run: python3 make.py "$WHICH"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: voices, path: out, retention-days: 1, if-no-files-found: ignore }
